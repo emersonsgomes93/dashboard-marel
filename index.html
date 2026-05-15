@@ -23,7 +23,6 @@
             margin: 0 auto;
         }
 
-        /* Loading */
         .loading {
             display: flex;
             flex-direction: column;
@@ -54,10 +53,20 @@
             padding: 20px;
             border-radius: 10px;
             margin: 20px 0;
-            text-align: center;
         }
 
-        /* Header */
+        .error-message h3 {
+            margin-bottom: 10px;
+        }
+
+        .error-message ol {
+            margin: 15px 0 15px 20px;
+        }
+
+        .error-message li {
+            margin: 8px 0;
+        }
+
         .header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
@@ -102,12 +111,8 @@
             padding: 10px 15px;
             border-radius: 10px;
             font-size: 0.85em;
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
 
-        /* Cards de Resumo */
         .summary-cards {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -159,7 +164,6 @@
             opacity: 0.6;
         }
 
-        /* Grid de Etapas */
         .etapas-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
@@ -211,7 +215,6 @@
             font-weight: bold;
         }
 
-        /* Barra de Progresso */
         .progress-bar {
             width: 100%;
             height: 12px;
@@ -227,7 +230,6 @@
             transition: width 0.5s ease;
         }
 
-        /* Estatísticas */
         .stats {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -286,7 +288,6 @@
         .stat-box.no-prazo .stat-percent { color: #047857; }
         .stat-box.fora-prazo .stat-percent { color: #DC2626; }
 
-        /* Informações */
         .info-box {
             background: white;
             padding: 30px;
@@ -298,43 +299,8 @@
             font-size: 1.2em;
             color: #1F2937;
             margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
 
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-        }
-
-        .info-item {
-            display: flex;
-            gap: 12px;
-            padding: 15px;
-            background: #F9FAFB;
-            border-radius: 10px;
-        }
-
-        .info-item-icon {
-            width: 20px;
-            height: 20px;
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
-
-        .info-item strong {
-            color: #1F2937;
-        }
-
-        .info-item p {
-            color: #6B7280;
-            font-size: 0.95em;
-            line-height: 1.5;
-        }
-
-        /* Footer */
         .footer {
             text-align: center;
             padding: 30px;
@@ -342,7 +308,6 @@
             margin-top: 40px;
         }
 
-        /* Responsividade */
         @media (max-width: 768px) {
             .header h1 {
                 font-size: 1.8em;
@@ -351,7 +316,6 @@
             .refresh-info {
                 position: static;
                 margin-top: 20px;
-                justify-content: center;
             }
 
             .etapas-grid {
@@ -366,32 +330,31 @@
 </head>
 <body>
     <div class="container">
-        <!-- Header -->
         <div class="header">
             <h1>🏠 Dashboard - Móveis Planejados</h1>
             <p>Sistema Online de Controle de Clientes - Atualização Automática</p>
             <div class="live-badge">🟢 ONLINE - Dados ao Vivo</div>
-            <div class="refresh-info">
-                <span>🔄</span>
-                <span>Atualiza a cada 30 segundos</span>
-            </div>
+            <div class="refresh-info">🔄 Atualiza a cada 30 segundos</div>
         </div>
 
-        <!-- Loading -->
         <div id="loading" class="loading">
             <div class="spinner"></div>
             <p style="color: #6B7280;">Carregando dados da planilha...</p>
         </div>
 
-        <!-- Error -->
         <div id="error" class="error-message" style="display: none;">
-            <strong>⚠️ Erro ao carregar dados</strong>
+            <h3>⚠️ Não foi possível carregar os dados</h3>
             <p id="error-text"></p>
+            <p><strong>Checklist de verificação:</strong></p>
+            <ol>
+                <li>A planilha está pública? (Compartilhar → "Qualquer pessoa com o link")</li>
+                <li>A planilha foi publicada na web? (Arquivo → Compartilhar → Publicar na web)</li>
+                <li>O ID da planilha está correto no código?</li>
+                <li>O nome da aba está correto? (veja na parte inferior do Google Sheets)</li>
+            </ol>
         </div>
 
-        <!-- Content -->
         <div id="content" style="display: none;">
-            <!-- Cards de Resumo -->
             <div class="summary-cards">
                 <div class="summary-card total">
                     <div class="summary-info">
@@ -426,55 +389,27 @@
                 </div>
             </div>
 
-            <!-- Grid de Etapas -->
             <div class="etapas-grid" id="etapas-container"></div>
 
-            <!-- Informações -->
             <div class="info-box">
-                <h3>⚙️ Configurações do Sistema</h3>
-                <div class="info-grid">
-                    <div class="info-item">
-                        <svg class="info-item-icon" fill="#10B981" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                        </svg>
-                        <div>
-                            <p><strong>Atualização Automática:</strong> Os dados são sincronizados automaticamente com a planilha do Google Sheets a cada 30 segundos.</p>
-                        </div>
-                    </div>
-
-                    <div class="info-item">
-                        <svg class="info-item-icon" fill="#3B82F6" viewBox="0 0 20 20">
-                            <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
-                            <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/>
-                        </svg>
-                        <div>
-                            <p><strong>Google Sheets:</strong> Basta editar a planilha e o dashboard atualiza automaticamente. Múltiplas pessoas podem visualizar simultaneamente.</p>
-                        </div>
-                    </div>
-                </div>
+                <h3>⚙️ Informações do Sistema</h3>
+                <p style="color: #6B7280; line-height: 1.6;">
+                    <strong>Atualização Automática:</strong> Os dados são sincronizados com a planilha do Google Sheets a cada 30 segundos.<br><br>
+                    <strong>Como usar:</strong> Basta editar os valores na planilha e o dashboard atualiza automaticamente. Múltiplas pessoas podem visualizar simultaneamente.
+                </p>
             </div>
 
-            <!-- Footer -->
             <div class="footer">
-                <p style="margin-top: 20px; font-size: 0.9em;">
-                    <strong>Dashboard Desenvolvido para</strong> [Carol Bastos - Marel SP]<br>
-                    Última atualização: <span id="ultima-atualizacao">-</span>
-                </p>
+                <p>Última atualização: <span id="ultima-atualizacao">-</span></p>
             </div>
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
     <script>
-        // ========================================
-        // CONFIGURAÇÃO - EDITE AQUI
-        // ========================================
-        const CONFIG = {
-            SPREADSHEET_ID: '1GbR3w9ZE1pEDv7170R6p70nSzb1jbaF1L1cN9Ss3iV0',
-            SHEET_NAME: 'Página1'  // Nome da aba da planilha (olhe na parte inferior do Google Sheets)
-        };
-        // ========================================
-
-        // Mapeamento de ícones e cores para cada etapa
+        // CONFIGURAÇÃO
+        const SPREADSHEET_ID = '1GbR3w9ZElpEDv7170R6p7OnSzbljbaFILicN9Ss3iV0';
+        
         const etapaConfig = {
             'Clientes em Medição': { icon: '📏', cor: '#3B82F6' },
             'Clientes em Atendimento Final': { icon: '🤝', cor: '#10B981' },
@@ -487,68 +422,64 @@
             'Clientes Aguardando Finalização': { icon: '⏰', cor: '#F97316' }
         };
 
-        // Função para buscar dados do Google Sheets
         async function carregarDadosPlanilha() {
             try {
-                const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(CONFIG.SHEET_NAME)}`;
+                // URL alternativa usando export CSV
+                const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/export?format=csv`;
                 
-                console.log('Carregando dados de:', url);
+                console.log('Tentando carregar:', url);
                 
                 const response = await fetch(url);
                 
                 if (!response.ok) {
-                    throw new Error('Erro ao acessar a planilha. Verifique se ela está pública.');
+                    throw new Error('A planilha não está acessível. Certifique-se de que ela foi PUBLICADA NA WEB (Arquivo → Compartilhar → Publicar na web).');
                 }
                 
-                const text = await response.text();
+                const csvText = await response.text();
+                console.log('CSV carregado com sucesso');
                 
-                // Remove o prefixo do Google
-                const jsonText = text.substring(47, text.length - 2);
-                const json = JSON.parse(jsonText);
-                
-                const rows = json.table.rows;
-                const etapas = [];
-                
-                console.log('Total de linhas encontradas:', rows.length);
-                
-                // Pula a primeira linha (cabeçalho) e processa os dados
-                for (let i = 1; i < rows.length; i++) {
-                    const row = rows[i].c;
-                    
-                    // Verifica se a linha tem dados
-                    if (row && row[0] && row[0].v) {
-                        const nomeEtapa = row[0].v;
-                        const noPrazo = (row[1] && row[1].v) ? parseInt(row[1].v) : 0;
-                        const foraDorazo = (row[2] && row[2].v) ? parseInt(row[2].v) : 0;
-                        
-                        const config = etapaConfig[nomeEtapa] || { icon: '📊', cor: '#6B7280' };
-                        
-                        etapas.push({
-                            nome: nomeEtapa,
-                            noPrazo: noPrazo,
-                            foraDorazo: foraDorazo,
-                            icon: config.icon,
-                            cor: config.cor
-                        });
-                        
-                        console.log('Etapa carregada:', nomeEtapa, 'No prazo:', noPrazo, 'Fora:', foraDorazo);
-                    }
-                }
-                
-                if (etapas.length === 0) {
-                    throw new Error('Nenhum dado encontrado na planilha. Verifique se há dados nas linhas 2 em diante.');
-                }
-                
-                console.log('Total de etapas carregadas:', etapas.length);
-                return etapas;
+                return new Promise((resolve, reject) => {
+                    Papa.parse(csvText, {
+                        header: true,
+                        skipEmptyLines: true,
+                        complete: (results) => {
+                            console.log('Dados parseados:', results.data);
+                            
+                            const etapas = results.data.map(row => {
+                                const nomeEtapa = row['Etapa'] || row['etapa'];
+                                const noPrazo = parseInt(row['No Prazo'] || row['no prazo'] || 0);
+                                const foraDorazo = parseInt(row['Fora do Prazo'] || row['fora do prazo'] || 0);
+                                
+                                const config = etapaConfig[nomeEtapa] || { icon: '📊', cor: '#6B7280' };
+                                
+                                return {
+                                    nome: nomeEtapa,
+                                    noPrazo: noPrazo,
+                                    foraDorazo: foraDorazo,
+                                    icon: config.icon,
+                                    cor: config.cor
+                                };
+                            }).filter(e => e.nome);
+                            
+                            if (etapas.length === 0) {
+                                reject(new Error('Nenhum dado encontrado na planilha.'));
+                            } else {
+                                console.log('Etapas carregadas:', etapas.length);
+                                resolve(etapas);
+                            }
+                        },
+                        error: (error) => {
+                            reject(new Error(`Erro ao processar dados: ${error.message}`));
+                        }
+                    });
+                });
                 
             } catch (error) {
-                console.error('Erro detalhado:', error);
-                throw new Error(`Não foi possível carregar os dados. ${error.message}`);
+                console.error('Erro:', error);
+                throw error;
             }
         }
 
-        // Função para calcular totais
         function calcularTotais(etapas) {
             const totalNoPrazo = etapas.reduce((acc, e) => acc + e.noPrazo, 0);
             const totalForaDoPrazo = etapas.reduce((acc, e) => acc + e.foraDorazo, 0);
@@ -558,7 +489,6 @@
             return { totalNoPrazo, totalForaDoPrazo, total, percentualNoPrazo };
         }
 
-        // Função para criar card de etapa
         function criarEtapaCard(etapa) {
             const total = etapa.noPrazo + etapa.foraDorazo;
             const percentualNoPrazo = total > 0 ? ((etapa.noPrazo / total) * 100).toFixed(0) : 0;
@@ -572,11 +502,9 @@
                         </div>
                         <div class="etapa-total" style="color: ${etapa.cor};">${total}</div>
                     </div>
-
                     <div class="progress-bar">
                         <div class="progress-fill" style="width: ${percentualNoPrazo}%; background-color: ${etapa.cor};"></div>
                     </div>
-
                     <div class="stats">
                         <div class="stat-box no-prazo">
                             <div class="stat-header">
@@ -588,7 +516,6 @@
                             <div class="stat-number">${etapa.noPrazo}</div>
                             <div class="stat-percent">${percentualNoPrazo}%</div>
                         </div>
-
                         <div class="stat-box fora-prazo">
                             <div class="stat-header">
                                 <svg class="stat-icon" fill="#EF4444" viewBox="0 0 20 20">
@@ -604,54 +531,36 @@
             `;
         }
 
-        // Função para atualizar o dashboard
         async function atualizarDashboard() {
             try {
-                console.log('Iniciando atualização do dashboard...');
-                
                 const etapas = await carregarDadosPlanilha();
                 const totais = calcularTotais(etapas);
                 
-                console.log('Totais calculados:', totais);
-                
-                // Atualizar cards de resumo
                 document.getElementById('total-clientes').textContent = totais.total;
                 document.getElementById('total-no-prazo').textContent = totais.totalNoPrazo;
                 document.getElementById('total-fora-prazo').textContent = totais.totalForaDoPrazo;
                 document.getElementById('taxa-sucesso').textContent = totais.percentualNoPrazo + '%';
 
-                // Atualizar cards de etapas
                 const container = document.getElementById('etapas-container');
                 container.innerHTML = etapas.map(etapa => criarEtapaCard(etapa)).join('');
 
-                // Atualizar timestamp
                 const agora = new Date();
-                document.getElementById('ultima-atualizacao').textContent = 
-                    agora.toLocaleString('pt-BR');
+                document.getElementById('ultima-atualizacao').textContent = agora.toLocaleString('pt-BR');
 
-                // Esconder loading e mostrar conteúdo
                 document.getElementById('loading').style.display = 'none';
                 document.getElementById('error').style.display = 'none';
                 document.getElementById('content').style.display = 'block';
-                
-                console.log('Dashboard atualizado com sucesso!');
 
             } catch (error) {
-                console.error('Erro ao atualizar dashboard:', error);
+                console.error('Erro:', error);
                 document.getElementById('loading').style.display = 'none';
                 document.getElementById('error').style.display = 'block';
                 document.getElementById('error-text').textContent = error.message;
             }
         }
 
-        // Inicializar quando a página carregar
         window.addEventListener('load', () => {
-            console.log('Página carregada. Configuração:', CONFIG);
-            
-            // Carregar dados inicialmente
             atualizarDashboard();
-            
-            // Atualizar a cada 30 segundos
             setInterval(atualizarDashboard, 30000);
         });
     </script>
