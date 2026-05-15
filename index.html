@@ -457,7 +457,7 @@
             <!-- Footer -->
             <div class="footer">
                 <p style="margin-top: 20px; font-size: 0.9em;">
-                    <strong>Dashboard Desenvolvido para</strong> [Nome da Empresa]<br>
+                    <strong>Dashboard Desenvolvido para</strong> [Carol Bastos - Marel SP]<br>
                     Última atualização: <span id="ultima-atualizacao">-</span>
                 </p>
             </div>
@@ -465,10 +465,15 @@
     </div>
 
     <script>
-        // ⚠️ CONFIGURAÇÃO - COLE O ID DA SUA PLANILHA AQUI
-        const SPREADSHEET_ID = 'COLE_O_ID_DA_SUA_PLANILHA_AQUI';
-        const SHEET_NAME = 'Página1'; // ou o nome da aba da sua planilha
-        
+        // ========================================
+        // CONFIGURAÇÃO - EDITE AQUI
+        // ========================================
+        const CONFIG = {
+            SPREADSHEET_ID: '1GbR3w9ZE1pEDv7170R6p70nSzb1jbaF1L1cN9Ss3iV0',
+            SHEET_NAME: 'Página1'  // Nome da aba da planilha (olhe na parte inferior do Google Sheets)
+        };
+        // ========================================
+
         // Mapeamento de ícones e cores para cada etapa
         const etapaConfig = {
             'Clientes em Medição': { icon: '📏', cor: '#3B82F6' },
@@ -485,38 +490,61 @@
         // Função para buscar dados do Google Sheets
         async function carregarDadosPlanilha() {
             try {
-                const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${SHEET_NAME}`;
+                const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(CONFIG.SHEET_NAME)}`;
+                
+                console.log('Carregando dados de:', url);
                 
                 const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error('Erro ao acessar a planilha. Verifique se ela está pública.');
+                }
+                
                 const text = await response.text();
                 
                 // Remove o prefixo do Google
-                const json = JSON.parse(text.substr(47).slice(0, -2));
+                const jsonText = text.substring(47, text.length - 2);
+                const json = JSON.parse(jsonText);
                 
                 const rows = json.table.rows;
                 const etapas = [];
                 
+                console.log('Total de linhas encontradas:', rows.length);
+                
                 // Pula a primeira linha (cabeçalho) e processa os dados
                 for (let i = 1; i < rows.length; i++) {
                     const row = rows[i].c;
-                    if (row && row[0] && row[1] && row[2]) {
+                    
+                    // Verifica se a linha tem dados
+                    if (row && row[0] && row[0].v) {
                         const nomeEtapa = row[0].v;
+                        const noPrazo = (row[1] && row[1].v) ? parseInt(row[1].v) : 0;
+                        const foraDorazo = (row[2] && row[2].v) ? parseInt(row[2].v) : 0;
+                        
                         const config = etapaConfig[nomeEtapa] || { icon: '📊', cor: '#6B7280' };
                         
                         etapas.push({
                             nome: nomeEtapa,
-                            noPrazo: parseInt(row[1].v) || 0,
-                            foraDorazo: parseInt(row[2].v) || 0,
+                            noPrazo: noPrazo,
+                            foraDorazo: foraDorazo,
                             icon: config.icon,
                             cor: config.cor
                         });
+                        
+                        console.log('Etapa carregada:', nomeEtapa, 'No prazo:', noPrazo, 'Fora:', foraDorazo);
                     }
                 }
                 
+                if (etapas.length === 0) {
+                    throw new Error('Nenhum dado encontrado na planilha. Verifique se há dados nas linhas 2 em diante.');
+                }
+                
+                console.log('Total de etapas carregadas:', etapas.length);
                 return etapas;
+                
             } catch (error) {
-                console.error('Erro ao carregar planilha:', error);
-                throw new Error('Não foi possível carregar os dados. Verifique se o ID da planilha está correto e se ela está pública.');
+                console.error('Erro detalhado:', error);
+                throw new Error(`Não foi possível carregar os dados. ${error.message}`);
             }
         }
 
@@ -579,8 +607,12 @@
         // Função para atualizar o dashboard
         async function atualizarDashboard() {
             try {
+                console.log('Iniciando atualização do dashboard...');
+                
                 const etapas = await carregarDadosPlanilha();
                 const totais = calcularTotais(etapas);
+                
+                console.log('Totais calculados:', totais);
                 
                 // Atualizar cards de resumo
                 document.getElementById('total-clientes').textContent = totais.total;
@@ -601,8 +633,11 @@
                 document.getElementById('loading').style.display = 'none';
                 document.getElementById('error').style.display = 'none';
                 document.getElementById('content').style.display = 'block';
+                
+                console.log('Dashboard atualizado com sucesso!');
 
             } catch (error) {
+                console.error('Erro ao atualizar dashboard:', error);
                 document.getElementById('loading').style.display = 'none';
                 document.getElementById('error').style.display = 'block';
                 document.getElementById('error-text').textContent = error.message;
@@ -611,15 +646,8 @@
 
         // Inicializar quando a página carregar
         window.addEventListener('load', () => {
-            // Verificar se o ID da planilha foi configurado
-            if (SPREADSHEET_ID === '1GbR3w9ZElpEDv7170R6p7OnSzbljbaFILicN9Ss3iV0') {
-                document.getElementById('loading').style.display = 'none';
-                document.getElementById('error').style.display = 'block';
-                document.getElementById('error-text').innerHTML = 
-                    'Por favor, configure o ID da planilha no código.<br>Abra o arquivo HTML em um editor e cole o ID da sua planilha na linha 532.';
-                return;
-            }
-
+            console.log('Página carregada. Configuração:', CONFIG);
+            
             // Carregar dados inicialmente
             atualizarDashboard();
             
