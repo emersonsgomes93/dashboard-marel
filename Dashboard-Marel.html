@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Móveis Planejados | Sistema Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            gap: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #FEE2E2;
+            border: 2px solid #EF4444;
+            color: #DC2626;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .live-badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.9);
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-size: 0.9em;
+            border: 2px solid rgba(255,255,255,0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .refresh-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.85em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Cards de Resumo */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 4px solid;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+
+        .summary-card.total { border-color: #3B82F6; }
+        .summary-card.no-prazo { border-color: #10B981; }
+        .summary-card.fora-prazo { border-color: #EF4444; }
+        .summary-card.taxa { border-color: #8B5CF6; }
+
+        .summary-info h3 {
+            font-size: 0.9em;
+            color: #6B7280;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .summary-info .number {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .summary-card.total .number { color: #3B82F6; }
+        .summary-card.no-prazo .number { color: #10B981; }
+        .summary-card.fora-prazo .number { color: #EF4444; }
+        .summary-card.taxa .number { color: #8B5CF6; }
+
+        .summary-icon {
+            font-size: 3em;
+            opacity: 0.6;
+        }
+
+        /* Grid de Etapas */
+        .etapas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .etapa-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 5px solid;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .etapa-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+
+        .etapa-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .etapa-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .etapa-icon {
+            font-size: 2em;
+        }
+
+        .etapa-nome {
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #1F2937;
+            line-height: 1.3;
+        }
+
+        .etapa-total {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        /* Barra de Progresso */
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #E5E7EB;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        /* Estatísticas */
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-box {
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid;
+        }
+
+        .stat-box.no-prazo {
+            background: #ECFDF5;
+            border-color: #10B981;
+        }
+
+        .stat-box.fora-prazo {
+            background: #FEF2F2;
+            border-color: #EF4444;
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .stat-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .stat-box.no-prazo .stat-label { color: #047857; }
+        .stat-box.fora-prazo .stat-label { color: #DC2626; }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-box.no-prazo .stat-number { color: #059669; }
+        .stat-box.fora-prazo .stat-number { color: #EF4444; }
+
+        .stat-percent {
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        .stat-box.no-prazo .stat-percent { color: #047857; }
+        .stat-box.fora-prazo .stat-percent { color: #DC2626; }
+
+        /* Informações */
+        .info-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .info-box h3 {
+            font-size: 1.2em;
+            color: #1F2937;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            gap: 12px;
+            padding: 15px;
+            background: #F9FAFB;
+            border-radius: 10px;
+        }
+
+        .info-item-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .info-item strong {
+            color: #1F2937;
+        }
+
+        .info-item p {
+            color: #6B7280;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #6B7280;
+            margin-top: 40px;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .refresh-info {
+                position: static;
+                margin-top: 20px;
+                justify-content: center;
+            }
+
+            .etapas-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏠 Dashboard - Móveis Planejados</h1>
+            <p>Sistema Online de Controle de Clientes - Atualização Automática</p>
+            <div class="live-badge">🟢 ONLINE - Dados ao Vivo</div>
+            <div class="refresh-info">
+                <span>🔄</span>
+                <span>Atualiza a cada 30 segundos</span>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p style="color: #6B7280;">Carregando dados da planilha...</p>
+        </div>
+
+        <!-- Error -->
+        <div id="error" class="error-message" style="display: none;">
+            <strong>⚠️ Erro ao carregar dados</strong>
+            <p id="error-text"></p>
+        </div>
+
+        <!-- Content -->
+        <div id="content" style="display: none;">
+            <!-- Cards de Resumo -->
+            <div class="summary-cards">
+                <div class="summary-card total">
+                    <div class="summary-info">
+                        <h3>Total de Clientes</h3>
+                        <div class="number" id="total-clientes">0</div>
+                    </div>
+                    <div class="summary-icon">👥</div>
+                </div>
+
+                <div class="summary-card no-prazo">
+                    <div class="summary-info">
+                        <h3>No Prazo</h3>
+                        <div class="number" id="total-no-prazo">0</div>
+                    </div>
+                    <div class="summary-icon">✅</div>
+                </div>
+
+                <div class="summary-card fora-prazo">
+                    <div class="summary-info">
+                        <h3>Fora do Prazo</h3>
+                        <div class="number" id="total-fora-prazo">0</div>
+                    </div>
+                    <div class="summary-icon">⚠️</div>
+                </div>
+
+                <div class="summary-card taxa">
+                    <div class="summary-info">
+                        <h3>Taxa de Sucesso</h3>
+                        <div class="number" id="taxa-sucesso">0%</div>
+                    </div>
+                    <div class="summary-icon">📈</div>
+                </div>
+            </div>
+
+            <!-- Grid de Etapas -->
+            <div class="etapas-grid" id="etapas-container"></div>
+
+            <!-- Informações -->
+            <div class="info-box">
+                <h3>⚙️ Configurações do Sistema</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <svg class="info-item-icon" fill="#10B981" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                        <div>
+                            <p><strong>Atualização Automática:</strong> Os dados são sincronizados automaticamente com a planilha do Google Sheets a cada 30 segundos.</p>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <svg class="info-item-icon" fill="#3B82F6" viewBox="0 0 20 20">
+                            <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
+                            <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/>
+                        </svg>
+                        <div>
+                            <p><strong>Google Sheets:</strong> Basta editar a planilha e o dashboard atualiza automaticamente. Múltiplas pessoas podem visualizar simultaneamente.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <p style="margin-top: 20px; font-size: 0.9em;">
+                    <strong>Dashboard Desenvolvido para</strong> [Nome da Empresa]<br>
+                    Última atualização: <span id="ultima-atualizacao">-</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ CONFIGURAÇÃO - COLE O ID DA SUA PLANILHA AQUI
+        const SPREADSHEET_ID = 'COLE_O_ID_DA_SUA_PLANILHA_AQUI';
+        const SHEET_NAME = 'Página1'; // ou o nome da aba da sua planilha
+        
+        // Mapeamento de ícones e cores para cada etapa
+        const etapaConfig = {
+            'Clientes em Medição': { icon: '📏', cor: '#3B82F6' },
+            'Clientes em Atendimento Final': { icon: '🤝', cor: '#10B981' },
+            'Clientes Aguardando Conferência': { icon: '⏳', cor: '#F59E0B' },
+            'Clientes em Conferência': { icon: '🔍', cor: '#8B5CF6' },
+            'Clientes em Fábrica': { icon: '🏭', cor: '#EC4899' },
+            'Clientes a Entregar': { icon: '🚚', cor: '#EF4444' },
+            'Clientes Aguardando Início': { icon: '⌛', cor: '#06B6D4' },
+            'Clientes em Montagem': { icon: '🔧', cor: '#84CC16' },
+            'Clientes Aguardando Finalização': { icon: '⏰', cor: '#F97316' }
+        };
+
+        // Função para buscar dados do Google Sheets
+        async function carregarDadosPlanilha() {
+            try {
+                const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${SHEET_NAME}`;
+                
+                const response = await fetch(url);
+                const text = await response.text();
+                
+                // Remove o prefixo do Google
+                const json = JSON.parse(text.substr(47).slice(0, -2));
+                
+                const rows = json.table.rows;
+                const etapas = [];
+                
+                // Pula a primeira linha (cabeçalho) e processa os dados
+                for (let i = 1; i < rows.length; i++) {
+                    const row = rows[i].c;
+                    if (row && row[0] && row[1] && row[2]) {
+                        const nomeEtapa = row[0].v;
+                        const config = etapaConfig[nomeEtapa] || { icon: '📊', cor: '#6B7280' };
+                        
+                        etapas.push({
+                            nome: nomeEtapa,
+                            noPrazo: parseInt(row[1].v) || 0,
+                            foraDorazo: parseInt(row[2].v) || 0,
+                            icon: config.icon,
+                            cor: config.cor
+                        });
+                    }
+                }
+                
+                return etapas;
+            } catch (error) {
+                console.error('Erro ao carregar planilha:', error);
+                throw new Error('Não foi possível carregar os dados. Verifique se o ID da planilha está correto e se ela está pública.');
+            }
+        }
+
+        // Função para calcular totais
+        function calcularTotais(etapas) {
+            const totalNoPrazo = etapas.reduce((acc, e) => acc + e.noPrazo, 0);
+            const totalForaDoPrazo = etapas.reduce((acc, e) => acc + e.foraDorazo, 0);
+            const total = totalNoPrazo + totalForaDoPrazo;
+            const percentualNoPrazo = total > 0 ? ((totalNoPrazo / total) * 100).toFixed(1) : 0;
+            
+            return { totalNoPrazo, totalForaDoPrazo, total, percentualNoPrazo };
+        }
+
+        // Função para criar card de etapa
+        function criarEtapaCard(etapa) {
+            const total = etapa.noPrazo + etapa.foraDorazo;
+            const percentualNoPrazo = total > 0 ? ((etapa.noPrazo / total) * 100).toFixed(0) : 0;
+            
+            return `
+                <div class="etapa-card" style="border-left-color: ${etapa.cor};">
+                    <div class="etapa-header">
+                        <div class="etapa-title">
+                            <span class="etapa-icon">${etapa.icon}</span>
+                            <span class="etapa-nome">${etapa.nome}</span>
+                        </div>
+                        <div class="etapa-total" style="color: ${etapa.cor};">${total}</div>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${percentualNoPrazo}%; background-color: ${etapa.cor};"></div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat-box no-prazo">
+                            <div class="stat-header">
+                                <svg class="stat-icon" fill="#10B981" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                                <span class="stat-label">No Prazo</span>
+                            </div>
+                            <div class="stat-number">${etapa.noPrazo}</div>
+                            <div class="stat-percent">${percentualNoPrazo}%</div>
+                        </div>
+
+                        <div class="stat-box fora-prazo">
+                            <div class="stat-header">
+                                <svg class="stat-icon" fill="#EF4444" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                                </svg>
+                                <span class="stat-label">Fora do Prazo</span>
+                            </div>
+                            <div class="stat-number">${etapa.foraDorazo}</div>
+                            <div class="stat-percent">${100 - percentualNoPrazo}%</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Função para atualizar o dashboard
+        async function atualizarDashboard() {
+            try {
+                const etapas = await carregarDadosPlanilha();
+                const totais = calcularTotais(etapas);
+                
+                // Atualizar cards de resumo
+                document.getElementById('total-clientes').textContent = totais.total;
+                document.getElementById('total-no-prazo').textContent = totais.totalNoPrazo;
+                document.getElementById('total-fora-prazo').textContent = totais.totalForaDoPrazo;
+                document.getElementById('taxa-sucesso').textContent = totais.percentualNoPrazo + '%';
+
+                // Atualizar cards de etapas
+                const container = document.getElementById('etapas-container');
+                container.innerHTML = etapas.map(etapa => criarEtapaCard(etapa)).join('');
+
+                // Atualizar timestamp
+                const agora = new Date();
+                document.getElementById('ultima-atualizacao').textContent = 
+                    agora.toLocaleString('pt-BR');
+
+                // Esconder loading e mostrar conteúdo
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('error-text').textContent = error.message;
+            }
+        }
+
+        // Inicializar quando a página carregar
+        window.addEventListener('load', () => {
+            // Verificar se o ID da planilha foi configurado
+            if (SPREADSHEET_ID === '1GbR3w9ZElpEDv7170R6p7OnSzbljbaFILicN9Ss3iV0/edit?usp=sharing') {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('error-text').innerHTML = 
+                    'Por favor, configure o ID da planilha no código.<br>Abra o arquivo HTML em um editor e cole o ID da sua planilha na linha 532.';
+                return;
+            }
+
+            // Carregar dados inicialmente
+            atualizarDashboard();
+            
+            // Atualizar a cada 30 segundos
+            setInterval(atualizarDashboard, 30000);
+        });
+    </script>
+</body>
+</html>
